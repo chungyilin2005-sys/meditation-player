@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冥想引導播放器</title>
+<meta name="description" content="下班減壓用的冥想引導播放器：呼吸覺察、方塊呼吸、進門前三分鐘、身體掃描、睡前放鬆五堂課，可選 3、5、10 分鐘，搭配和聲音墊、頌缽與雨聲、海浪等環境音。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="冥想引導播放器">
+<meta property="og:description" content="五堂下班減壓冥想課，3／5／10 分鐘，光圈隨呼吸縮放，語音引導與環境音。">
+<meta name="theme-color" content="#e6dcef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#221b2c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23e48aa8'/%3E%3Cstop offset='1' stop-color='%236a64a0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23fbf8fc' opacity='.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap">
+<style>
+/* VOICE: 溫柔、安靜、留白多，像傍晚下班後關上門的那一刻
+   IDEA: 黃昏天色裡的一盞呼吸燈——方框或圓環是節奏，光圈是肺
+   PICTURE: 大型呼吸圖：光點沿方框／圓環走、中央光圈隨吸吐縮放
+   COLOUR and TYPE: 暮色淡紫底、玫瑰色重點、石板紫輔色；思源宋體標題＋思源黑體內文
+   LAYOUT: 選課列小、呼吸圖置中大幅，下方開始鍵與時間，再下面是聲音設定 */
+:root{color-scheme:light dark;--bg:light-dark(#f4eff5,#15111b);--sky:light-dark(#e6dcef,#221b2c);--ink:light-dark(#2a2233,#ede7f1);--mute:light-dark(#6c6178,#a99fb5);--acc:light-dark(#b0496f,#e48aa8);--sup:light-dark(#6a64a0,#a49ed8);--card:light-dark(#fbf8fc,#1d1825);--line:light-dark(#ddd2e3,#3a3046)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+h1,h2,.word{font-family:"Noto Serif TC","PMingLiU",serif;font-weight:700;line-height:1.1;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{background:linear-gradient(180deg,var(--sky),var(--bg));text-align:center}
+.top{max-width:760px;margin:0 auto}
+.top h1{font-size:clamp(30px,5vw,44px);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--sup);border-color:var(--sup);color:#fff}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.lens{margin-top:10px}.lens .chip{min-width:72px}
+.desc{margin:12px auto 0;color:var(--mute);max-width:620px;min-height:52px}
+.figwrap{position:relative;width:min(400px,84vw);aspect-ratio:1;margin:10px auto 6px}
+.figwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.center{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none}
+.word{font-size:clamp(32px,7vw,46px);margin:0}
+.count{font-size:20px;color:var(--mute);height:30px;font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.main{min-width:150px;min-height:52px;padding:0 28px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.ghost{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:transparent;cursor:pointer}
+.ghost:disabled{opacity:.45}
+.time{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.msg{color:var(--acc);font-size:14px;min-height:22px;margin:8px 0 0}
+</style>
+<section class="band stage">
+  <div class="top">
+    <h1 id="title">方塊呼吸</h1>
+    <div class="chips" id="lessons" role="group" aria-label="選擇課程"></div>
+    <div class="chips lens" id="lens" role="group" aria-label="選擇長度"></div>
+    <p class="desc" id="desc"></p>
+  </div>
+  <div class="figwrap">
+    <svg viewBox="0 0 400 400" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+          <stop offset="0" stop-color="var(--acc)" stop-opacity=".55"/>
+          <stop offset=".6" stop-color="var(--sup)" stop-opacity=".25"/>
+          <stop offset="1" stop-color="var(--sup)" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g id="sides" stroke-width="5" stroke-linecap="round" opacity="0"></g>
+      <g id="ring" fill="none" stroke-width="5" stroke-linecap="round" opacity="0">
+        <circle id="arcIn" r="150" cx="200" cy="200"/>
+        <circle id="arcOut" r="150" cx="200" cy="200"/>
+      </g>
+      <g id="orb" transform="translate(200 200) scale(.7)">
+        <circle r="150" fill="url(#glow)"/>
+        <circle r="96" fill="var(--card)" opacity=".55"/>
+        <circle r="96" fill="none" stroke="var(--acc)" stroke-opacity=".35" stroke-width="2"/>
+      </g>
+      <circle id="dot" r="11" fill="var(--acc)" cx="70" cy="330" opacity="0"/>
+    </svg>
+    <div class="center"><p class="word" id="word">準備好了嗎</p><div class="count" id="count"></div></div>
+  </div>
+  <div class="bar">
+    <button class="main" id="go">開始</button>
+    <button class="ghost" id="stop" disabled>結束</button>
+    <span class="time" id="time"></span>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+</section>
+
+<style>
+.set{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font-size:20px;margin:0 0 12px}
+.card .chips{justify-content:flex-start}
+.row{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.6em;gap:10px;align-items:center;margin:6px 0}
+.row output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+select{width:100%;min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.small{font-size:14px;color:var(--mute);margin:10px 0 0}
+.rec{margin:4px 0 10px;font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+<section class="band">
+  <div class="set">
+    <div class="card">
+      <h2>音量</h2>
+      <div class="row"><label for="vVoice">人聲</label><input type="range" id="vVoice" min="0" max="100" value="90"><output id="oVoice">90</output></div>
+      <div class="row"><label for="vMus">音樂</label><input type="range" id="vMus" min="0" max="100" value="60"><output id="oMus">60</output></div>
+      <div class="row"><label for="vAmb">環境音</label><input type="range" id="vAmb" min="0" max="100" value="40"><output id="oAmb">40</output></div>
+      <button class="ghost" id="bellTest">敲一下頌缽</button>
+    </div>
+    <div class="card">
+      <h2>環境音</h2>
+      <div class="chips" id="ambs">
+        <button class="chip" data-a="rain">雨聲</button>
+        <button class="chip" data-a="ocean">海浪</button>
+        <button class="chip" data-a="stream">溪流</button>
+        <button class="chip" data-a="night">夜晚蟲鳴</button>
+        <button class="chip" data-a="none">不要</button>
+      </div>
+      <label class="tog"><input type="checkbox" id="tick" checked>每換一個呼吸階段輕響一聲</label>
+      <p class="small">不想聽人聲時，把語音關掉，靠提示音和光圈也能跟著練。</p>
+    </div>
+    <div class="card">
+      <h2>語音引導</h2>
+      <label class="tog"><input type="checkbox" id="voiceOn" checked>開啟語音引導</label>
+      <p class="rec" id="recInfo">錄音檔：尚未匯入</p>
+      <label class="tog"><input type="checkbox" id="useRec" checked>有錄音檔的句子優先用錄音</label>
+      <div class="btns">
+        <span class="ghost file">匯入語音檔<input type="file" id="imp" multiple accept=".mp3,audio/mpeg,audio/*"></span>
+        <button class="ghost" id="clr">清除錄音檔</button>
+        <button class="ghost" id="voiceTest">試聽</button>
+      </div>
+      <label for="voice" class="small" style="display:block;margin:14px 0 6px">沒有錄音檔時用的內建聲音</label>
+      <select id="voice"></select>
+      <div class="row"><label for="rate">語速</label><input type="range" id="rate" min="60" max="110" value="85"><output id="oRate">85</output></div>
+      <p class="small" id="vnote">網頁已內建 Edge TTS「曉臻」錄音，任何裝置打開都能用。想換別的聲音時，再用「匯入語音檔」覆蓋即可，檔名會自動對應到講稿的每一句。</p>
+    </div>
+  </div>
+  <p class="small" style="max-width:1040px;margin:22px auto 0">建議戴耳機，坐著或躺著都可以。呼吸時若頭暈或不舒服，就停下來恢復平常的呼吸。開車時請勿使用。按空白鍵可以開始／暫停。</p>
+</section>
+
+<script type="application/json" id="linesData">
+{
+"c_in":"吸氣","c_hold":"停住","c_out":"吐氣","c_outslow":"慢慢吐氣","c_last":"最後一次，吸氣",
+"c_ok1":"分心了也沒關係。","c_ok2":"很好，就是這樣。",
+"o_welcome":"歡迎回來。今天辛苦了。",
+"o_pose":"找一個舒服的姿勢，坐著或躺著都可以。",
+"o_eyes":"如果願意，輕輕閉上眼睛。",
+"o_shoulder":"讓肩膀放下來，下巴放鬆，把今天的事情，先放在門外。",
+"e_natural":"好，現在放下計數，讓呼吸回到自然的節奏。",
+"e_feel":"感覺一下身體，是不是比剛才鬆一點了。",
+"e_open":"準備好的時候，慢慢睜開眼睛。辛苦了，好好休息。",
+"b_intro":"接下來，我們用方塊呼吸。吸氣、停住、吐氣、停住，各四秒。跟著我的聲音就好。",
+"a_intro":"這次不用刻意控制呼吸，只要看著它就好。",
+"a_1":"注意空氣從鼻子進來，是有一點涼的。",
+"a_2":"吐氣的時候，空氣變得溫溫的。",
+"a_3":"感覺肚子隨著呼吸，輕輕起伏。",
+"a_4":"如果念頭跑出來，就像看著雲飄過去一樣，再回到呼吸。",
+"a_5":"每一次吐氣，讓身體再放鬆一點點。",
+"a_6":"不需要做得很好，只要知道自己正在呼吸。",
+"a_7":"繼續陪著自己的呼吸。",
+"d_safe":"如果你正在開車，請先停好車再開始。",
+"d_intro":"進家門之前，先給自己三分鐘，把工作留在外面。",
+"d_eyes":"眼睛可以張開，視線輕輕放在前方的地上。",
+"d_breath":"我們用比較長的吐氣：吸氣四秒，吐氣六秒。",
+"d_drop":"吐氣的時候，讓肩膀往下沉。",
+"d_hands":"手放在大腿上，感覺手掌的溫度。",
+"d_name":"在心裡跟自己說：今天的工作，到這裡就好。",
+"d_end":"好了。帶著這份輕鬆，回家吧。",
+"s_intro":"接下來，我們從頭到腳，慢慢把注意力放到身體的每個地方。不用改變什麼，只是去感覺。",
+"s_head":"先注意頭頂，感覺那裡有沒有一點緊。",
+"s_face":"來到額頭和眉心，讓眉頭鬆開。",
+"s_eyes":"眼睛周圍放鬆，眼皮變得沉沉的。",
+"s_jaw":"下巴放鬆，牙齒輕輕分開，舌頭自然放著。",
+"s_neck":"脖子和肩膀，常常是一天最累的地方。吐氣的時候，讓它們往下沉。",
+"s_arms":"注意力往下，來到手臂、手肘、手腕。",
+"s_hands":"感覺雙手，手指一根一根放鬆。",
+"s_chest":"來到胸口，感覺它隨著呼吸起伏。",
+"s_belly":"肚子放軟，不用縮著。",
+"s_back":"背部靠著椅子或床，把重量交出去。",
+"s_hips":"腰和臀部放鬆，感覺身體被穩穩地托著。",
+"s_legs":"注意力來到大腿、膝蓋、小腿。",
+"s_feet":"最後是雙腳，腳底、腳趾，一起放鬆。",
+"s_whole":"現在，感覺整個身體，從頭到腳，都是鬆的。",
+"s_stay":"就這樣停留一會兒，享受這份安靜。",
+"z_intro":"準備睡覺了。躺好，讓身體整個交給床。",
+"z_breath":"我們用慢一點的呼吸：吸氣四秒，吐氣六秒。不用很準，舒服就好。",
+"z_heavy":"每一次吐氣，身體就更沉一點。",
+"z_day":"今天的事，明天再說。現在什麼都不用做。",
+"z_quiet":"接下來我會安靜下來，你跟著音樂呼吸。",
+"z_end":"就這樣，慢慢睡吧。晚安。"
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LINES=JSON.parse($('linesData').textContent);
+const store={get(k,d){try{const v=localStorage.getItem('medi_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('medi_'+k,JSON.stringify(v))}catch(e){}}};
+const SQ=[[70,330],[70,70],[330,70],[330,330],[70,330]],CIRC=2*Math.PI*150;
+
+/* ---------- 課程 ---------- */
+const est=id=>LINES[id].length/3.1+.5;
+const B=f=>({k:'bell',f}),S=(id,g=1.2,lab)=>({k:'say',id,g,lab}),R=(s,lab)=>({k:'rest',s,lab}),F=s=>({k:'fade',s});
+const BR=(pat,n,cue)=>({k:'breath',pat,n,cue});
+const tag=(arr,lab)=>arr.map(s=>s.lab?s:{...s,lab});
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const dur=st=>sum(st.map(s=>s.k==='say'?est(s.id)+s.g:s.k==='rest'||s.k==='fade'?s.s:s.k==='breath'?sum(s.pat)*s.n:0));
+const OPEN=()=>tag([B(196),R(2),S('o_welcome',1.5),S('o_pose',1.8),S('o_eyes',2),S('o_shoulder',2.5)],'安頓下來');
+const BACK=()=>tag([S('e_feel',3),S('e_open',1.5),B(174.6),F(6)],'慢慢回來');
+const io=(p,c)=>p===0?'c_in':'c_out';
+const LESSONS=[
+ {id:'aware',name:'呼吸覺察',lens:[3,5,10],desc:'最基礎的一堂。不控制呼吸，只是安靜地看著它，念頭跑掉了就再回來。',
+  build(L){
+   const seq=L<4?['a_1','a_2','a_4','a_5','a_7']:L<8?['a_1','a_2','a_3','a_4','a_5','a_6','a_7']:['a_1','a_2','a_3','a_4','a_5','a_6','a_7','a_4','a_5','a_7'];
+   const pre=[...OPEN(),S('a_intro',4,'看著呼吸')],post=BACK();
+   const g=Math.max(5,(L*60-dur(pre)-dur(post)-sum(seq.map(est)))/seq.length);
+   return [...pre,...seq.map(id=>S(id,g,'看著呼吸')),...post];
+  }},
+ {id:'box',name:'方塊呼吸',lens:[3,5,10],desc:'吸氣、停住、吐氣、停住，各 4 秒。節奏最清楚，適合心裡很亂、需要抓住一個東西的時候。',
+  build(L){
+   const pre=[...OPEN(),S('b_intro',1,'安頓下來')],post=[B(196),...tag([S('e_natural',3)],'自然呼吸'),...BACK()];
+   const n=Math.max(4,Math.round((L*60-dur(pre)-dur(post))/16));
+   const cue=(c,p)=>{
+     if(c===n-1)return p===0?'c_last':p===2?'c_out':null;
+     if(c<5)return['c_in','c_hold','c_outslow','c_hold'][p];
+     if(c%6===3&&p===3)return['c_ok1','c_ok2'][(c/6|0)%2];
+     if(c<11||c%6===0)return p===0?'c_in':p===2?'c_out':null;
+     return null};
+   return [...pre,BR([4,4,4,4],n,cue),...post];
+  }},
+ {id:'door',name:'進門前 3 分鐘',lens:[3],desc:'到家門口、還沒進門前的三分鐘。眼睛可以張開，用比較長的吐氣把工作留在外面。',
+  build(L){
+   const pre=tag([B(196),R(1.5),S('d_safe',1.5),S('d_intro',1.5),S('d_eyes',1.5),S('d_breath',1)],'停一下');
+   const post=tag([S('d_end',2),B(196),F(5)],'回家吧');
+   const n=Math.max(5,Math.round((L*60-dur(pre)-dur(post))/10));
+   const cue=(c,p)=>{
+     if(c===n-1&&p===0)return'c_last';
+     if(c===3&&p===1)return'd_drop';if(c===6&&p===1)return'd_hands';if(c===9&&p===1)return'd_name';
+     if(c<3)return io(p);return null};
+   return [...pre,BR([4,6],n,cue),...post];
+  }},
+ {id:'scan',name:'身體掃描',lens:[5,10],desc:'從頭頂到腳底，一個部位一個部位放鬆。適合肩頸很緊、整天坐辦公桌之後。',
+  build(L){
+   const parts=[['s_head','頭頂'],['s_face','額頭'],['s_eyes','眼睛'],['s_jaw','下巴'],['s_neck','肩頸'],['s_arms','手臂'],['s_hands','雙手'],['s_chest','胸口'],['s_belly','肚子'],['s_back','背部'],['s_hips','腰臀'],['s_legs','雙腿'],['s_feet','雙腳'],['s_whole','全身']];
+   const pre=[...OPEN(),S('s_intro',2,'安頓下來')],post=[S('s_stay',L<8?10:25,'全身'),...BACK()];
+   const g=Math.max(4,(L*60-dur(pre)-dur(post)-sum(parts.map(p=>est(p[0]))))/parts.length);
+   return [...pre,...parts.map(([id,lab])=>S(id,g,lab)),...post];
+  }},
+ {id:'sleep',name:'睡前放鬆',lens:[5,10],desc:'躺在床上聽。語速最慢，後半段不說話，結尾不敲鐘，聲音會慢慢淡出。',dark:1,
+  build(L){
+   const pre=tag([B(164.8),R(2),S('z_intro',3),S('z_breath',1)],'躺好');
+   const post=tag([S('z_end',2),F(20)],'晚安');
+   const n=Math.max(8,Math.round((L*60-dur(pre)-dur(post))/10));
+   const cue=(c,p)=>{
+     if(c===4&&p===1)return'z_heavy';if(c===7&&p===1)return'z_day';if(c===9&&p===1)return'z_quiet';
+     if(c<4)return io(p);return null};
+   return [...pre,BR([4,6],n,cue),...post];
+  }}
+];
+let lesson=LESSONS.find(l=>l.id===store.get('lesson','box'))||LESSONS[1];
+let len=store.get('len_'+lesson.id,lesson.lens[Math.min(1,lesson.lens.length-1)]);
+function renderPick(){
+  $('lessons').innerHTML=LESSONS.map(l=>`<button class="chip" data-l="${l.id}" aria-pressed="${l===lesson}">${l.name}</button>`).join('');
+  if(!lesson.lens.includes(len))len=lesson.lens[Math.min(1,lesson.lens.length-1)];
+  $('lens').innerHTML=lesson.lens.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===len}">${m} 分鐘</button>`).join('');
+  $('title').textContent=`${lesson.name}・${len} 分鐘`;$('desc').textContent=lesson.desc;
+  const busy=state!=='idle';document.querySelectorAll('#lessons .chip,#lens .chip').forEach(b=>b.disabled=busy);
+  if(state==='idle')$('time').textContent=`約 ${len} 分鐘`;
+}
+$('lessons').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||state!=='idle')return;lesson=LESSONS.find(l=>l.id===b.dataset.l);store.set('lesson',lesson.id);len=store.get('len_'+lesson.id,0);renderPick()};
+$('lens').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||state!=='idle')return;len=+b.dataset.m;store.set('len_'+lesson.id,len);renderPick()};
+
+/* ---------- 聲音 ---------- */
+let ctx=null,master,mus,amb,lp,lpBase=700,ambNodes=[],ambType=store.get('amb','rain');
+const vol=k=>+$(k).value/100;
+function noiseBuf(brown){
+  const n=ctx.sampleRate*4,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let last=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w*.5}
+  return b;
+}
+function initAudio(dark){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+  mus=ctx.createGain();mus.gain.value=vol('vMus');mus.connect(master);
+  amb=ctx.createGain();amb.gain.value=vol('vAmb');amb.connect(master);
+  lpBase=dark?520:700;const k=dark?.84:1;
+  lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=lpBase;lp.Q.value=.7;
+  const padG=ctx.createGain();padG.gain.value=.55;lp.connect(padG).connect(mus);
+  [146.83,220,293.66,369.99,440].forEach((f,i)=>{
+    const g=ctx.createGain();g.gain.value=.07/(1+i*.35);
+    [['sine',1],['triangle',1.003]].forEach(([ty,m])=>{const o=ctx.createOscillator();o.type=ty;o.frequency.value=f*m*k;o.connect(g);o.start()});
+    const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.05+i*.013;lg.gain.value=.025;l.connect(lg).connect(g.gain);l.start();
+    g.connect(lp);
+  });
+  setAmbient(ambType);
+}
+function setAmbient(type){
+  ambType=type;store.set('amb',type);
+  document.querySelectorAll('#ambs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===type));
+  if(!ctx)return;
+  ambNodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});ambNodes=[];
+  if(type==='none')return;
+  const src=brown=>{const s=ctx.createBufferSource();s.buffer=noiseBuf(brown);s.loop=true;s.start();ambNodes.push(s);return s};
+  const filt=(t,f,q)=>{const b=ctx.createBiquadFilter();b.type=t;b.frequency.value=f;if(q)b.Q.value=q;ambNodes.push(b);return b};
+  const gain=v=>{const g=ctx.createGain();g.gain.value=v;ambNodes.push(g);return g};
+  const osc=(f,ty='sine')=>{const o=ctx.createOscillator();o.type=ty;o.frequency.value=f;o.start();ambNodes.push(o);return o};
+  if(type==='rain')src(0).connect(filt('highpass',900)).connect(filt('lowpass',7000)).connect(gain(.35)).connect(amb);
+  if(type==='ocean'){const g=gain(.35);src(1).connect(filt('lowpass',650)).connect(g).connect(amb);osc(.09).connect(gain(.28)).connect(g.gain)}
+  if(type==='stream'){src(0).connect(filt('bandpass',1800,.7)).connect(gain(.3)).connect(amb);src(1).connect(filt('lowpass',400)).connect(gain(.18)).connect(amb)}
+  if(type==='night'){
+    src(1).connect(filt('lowpass',300)).connect(gain(.12)).connect(amb);
+    [[4300,31,.55,.03],[3900,27,.37,.02]].forEach(([f,trill,chirp,v])=>{
+      const a=gain(.5),b=gain(.5);osc(f).connect(a).connect(b).connect(gain(v)).connect(amb);
+      osc(trill,'square').connect(gain(.5)).connect(a.gain);osc(chirp,'square').connect(gain(.5)).connect(b.gain);
+    });
+  }
+}
+function bell(f=196){
+  if(!ctx)return;const t=ctx.currentTime;
+  [[1,1,9],[2.76,.45,6],[5.4,.22,4],[8.9,.1,2.5]].forEach(([m,a,d])=>[0,.9].forEach(det=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*m+det;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.11,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(mus);o.start(t);o.stop(t+d+.1);
+  }));
+}
+function tick(kind){
+  if(!ctx||!$('tick').checked)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value={in:660,hold:550,out:440}[kind];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+  o.connect(g).connect(mus);o.start(t);o.stop(t+.8);
+}
+function swell(kind,secs){
+  if(!ctx)return;const t=ctx.currentTime,f=lp.frequency;
+  f.cancelScheduledValues(t);f.setValueAtTime(f.value,t);
+  if(kind==='in')f.linearRampToValueAtTime(lpBase*2.1,t+secs);else if(kind==='out')f.linearRampToValueAtTime(lpBase*.7,t+secs);else if(kind==='rest')f.linearRampToValueAtTime(lpBase,t+3);
+}
+function fadeOut(s){if(!ctx)return;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0,t+s)}
+
+/* ---------- 語音：錄音檔優先，否則內建語音 ---------- */
+const synth=window.speechSynthesis,aud=new Audio();let voices=[],REC=new Map(),spTok=0;
+function loadVoices(){
+  if(!synth){$('voice').innerHTML='<option>此瀏覽器沒有內建語音</option>';return}
+  const all=synth.getVoices();if(!all.length)return;
+  const rank=v=>/zh[-_]TW/i.test(v.lang)?0:/^zh/i.test(v.lang)?1:9;
+  voices=all.filter(v=>rank(v)<9).sort((a,b)=>rank(a)-rank(b)||(/Natural|Online/i.test(b.name)-/Natural|Online/i.test(a.name)));
+  if(!voices.length)voices=all;
+  const saved=store.get('voice','');
+  $('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${v.name.replace(/[<>&"]/g,'')}（${v.lang.replace(/[<>&"]/g,'')}）</option>`).join('');
+  const i=voices.findIndex(v=>v.name===saved);if(i>=0)$('voice').value=i;
+}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+function stopSpeech(){spTok++;aud.onended=aud.onerror=null;try{aud.pause()}catch(e){}if(synth)synth.cancel()}
+function speakLine(id,onend){
+  stopSpeech();const tok=spTok,done=()=>{if(tok===spTok&&onend)onend()};
+  if(!$('voiceOn').checked)return false;
+  const url=$('useRec').checked&&REC.get(id);
+  if(url){aud.src=url;aud.volume=vol('vVoice');aud.onended=aud.onerror=done;aud.play().catch(done);return true}
+  if(!synth)return false;
+  const u=new SpeechSynthesisUtterance(LINES[id]);u.lang='zh-TW';const v=voices[+$('voice').value];if(v)u.voice=v;
+  u.rate=+$('rate').value/100;u.volume=vol('vVoice');u.onend=u.onerror=done;synth.speak(u);return true;
+}
+function recInfo(){const n=Object.keys(LINES).filter(k=>REC.has(k)).length,t=Object.keys(LINES).length;
+  $('recInfo').textContent=n?`錄音檔：${n}／${t} 句${n<t?'（缺的句子用內建語音）':'，全部齊了'}`:'錄音檔：尚未匯入（目前用內建語音）'}
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('medi',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbTx=(mode,fn)=>idb().then(db=>new Promise(res=>{const tx=db.transaction('v',mode);const out=fn(tx.objectStore('v'));tx.oncomplete=()=>res(out);tx.onerror=()=>res(out)}));
+async function loadRec(){
+  try{const r=await fetch('voice/manifest.json');if(r.ok){(await r.json()).forEach(id=>{if(LINES[id])REC.set(id,'voice/'+id+'.mp3')})}}catch(e){}
+  try{await idbTx('readonly',s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(LINES[c.key])REC.set(c.key,URL.createObjectURL(c.value));c.continue()}}})}catch(e){}
+  recInfo();
+}
+$('imp').onchange=async e=>{
+  const fs=[...e.target.files];let ok=0,skip=[];
+  for(const f of fs){const id=f.name.replace(/\.[^.]+$/,'');if(!LINES[id]){skip.push(f.name);continue}
+    try{await idbTx('readwrite',s=>s.put(f,id))}catch(err){}
+    REC.set(id,URL.createObjectURL(f));ok++}
+  e.target.value='';recInfo();
+  $('msg').textContent=`已匯入 ${ok} 個語音檔${skip.length?`，${skip.length} 個檔名對不上講稿而略過`:''}。`;
+};
+$('clr').onclick=async()=>{try{await idbTx('readwrite',s=>s.clear())}catch(e){}REC=new Map();await loadRec();$('msg').textContent='已清除匯入的錄音檔。'};
+loadRec();
+
+/* ---------- 播放流程 ---------- */
+let state='idle',el=0,last=0,steps=[],si=0,t0=0,st={},total=0,finished=false;
+const PHN={4:[['吸氣','in'],['停住','hold'],['吐氣','out'],['停住','hold']],2:[['吸氣','in'],['吐氣','out']]};
+function enter(){
+  const s=steps[si];t0=el;st={};
+  if(!s){finish();return}
+  if(s.k==='bell'){bell(s.f);si++;enter();return}
+  if(s.k==='say'){swell('rest');const my=st;my.voiced=speakLine(s.id,()=>{my.done=1;my.at=el})}
+  if(s.k==='rest')swell('rest');
+  if(s.k==='breath')st.g=-1;
+  if(s.k==='fade')fadeOut(s.s);
+}
+function update(){
+  const s=steps[si];if(!s)return;const t=el-t0;
+  if(s.k==='say'){
+    if(!st.voiced){if(t>=est(s.id)+s.g){si++;enter()}return}
+    if(!st.done&&t>est(s.id)*2.5+4){st.done=1;st.at=el}
+    if(st.done&&el-st.at>=s.g){si++;enter()}
+  }else if(s.k==='rest'||s.k==='fade'){if(t>=s.s){si++;enter()}}
+  else if(s.k==='breath'){
+    const L=sum(s.pat),c=Math.floor(t/L);
+    if(c>=s.n){si++;enter();return}
+    let w=t-c*L,p=0;while(w>=s.pat[p]){w-=s.pat[p];p++}
+    const g=c*s.pat.length+p;
+    if(g!==st.g){st.g=g;const kind=PHN[s.pat.length][p][1];swell(kind,s.pat[p]);tick(kind);const id=s.cue(c,p);if(id)speakLine(id)}
+  }
+}
+function finish(){
+  finished=true;const n=store.get('count',0)+1;store.set('count',n);
+  reset();$('word').textContent=lesson.id==='sleep'?'晚安':'完成';
+  $('msg').textContent=`完成了。辛苦了，好好休息。（這台電腦上已累計練習 ${n} 次）`;$('go').textContent='再練一次';
+}
+let testTimer=null;
+async function start(){
+  try{
+    if(state==='idle'){
+      if(ctx){const c=ctx;ctx=null;c.close().catch(()=>{})}
+      initAudio(lesson.dark);steps=lesson.build(len);total=dur(steps);el=0;si=0;finished=false;
+    }
+    clearTimeout(testTimer);await ctx.resume();
+    if(state==='idle'){const t=ctx.currentTime;master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(1,t+3);state='run';last=performance.now();enter()}
+    else{state='run';last=performance.now();const s=steps[si];if(s&&s.k==='say'&&!st.done){t0=el;const my=st;my.voiced=speakLine(s.id,()=>{my.done=1;my.at=el})}else if(aud.src&&aud.paused&&!aud.ended)aud.play().catch(()=>{})}
+    $('go').textContent='暫停';$('stop').disabled=false;$('msg').textContent='';renderPick();
+  }catch(e){$('msg').textContent='聲音無法啟動，請再按一次開始。'}
+}
+function pause(){state='paused';if(ctx)ctx.suspend();const s=steps[si];if(s&&s.k==='say'&&!st.done)stopSpeech();else{try{aud.pause()}catch(e){}if(synth)synth.cancel()}$('go').textContent='繼續'}
+function reset(){
+  state='idle';stopSpeech();
+  if(ctx){const c=ctx;ctx=null;ambNodes=[];c.close().catch(()=>{})}
+  $('go').textContent='開始';$('stop').disabled=true;$('msg').textContent='';renderPick();
+}
+$('go').onclick=()=>state==='run'?pause():start();
+$('stop').onclick=()=>{finished=false;reset()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('go').click()}});
+
+/* ---------- 畫面 ---------- */
+const ease=x=>.5-.5*Math.cos(Math.PI*x),lerp=(a,b,x)=>a+(b-a)*x,fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+$('sides').innerHTML=[0,1,2,3].map(i=>`<line id="s${i}" x1="${SQ[i][0]}" y1="${SQ[i][1]}" x2="${SQ[i+1][0]}" y2="${SQ[i+1][1]}"/>`).join('');
+let lastShape='';
+function frame(now){
+  if(state==='run'){el+=Math.min(.25,(now-last)/1000);last=now;update()}
+  let sc=.7+.04*Math.sin(now/1300),w=finished?(lesson.id==='sleep'?'晚安':'完成'):'準備好了嗎',cnt='',shape='',dot=null,act=-1;
+  const s=state!=='idle'&&steps[si];
+  if(s){
+    if(s.k==='breath'){
+      const L=sum(s.pat),t=el-t0,c=Math.floor(t/L);let wv=t-c*L,p=0;while(p<s.pat.length-1&&wv>=s.pat[p]){wv-=s.pat[p];p++}
+      const [name,kind]=PHN[s.pat.length][p],x=Math.min(1,wv/s.pat[p]);
+      sc=kind==='in'?lerp(.6,1,ease(x)):kind==='out'?lerp(1,.6,ease(x)):(p===1?1:.6);
+      w=name;cnt=String(Math.max(1,Math.ceil(s.pat[p]-wv)));act=p;
+      const prog=((t%L)/L);
+      if(s.pat.length===4){shape='sq';const q=prog*4,i=Math.min(3,Math.floor(q));dot=[lerp(SQ[i][0],SQ[i+1][0],q-i),lerp(SQ[i][1],SQ[i+1][1],q-i)]}
+      else{shape='ring';const a=(-90+360*prog)*Math.PI/180;dot=[200+150*Math.cos(a),200+150*Math.sin(a)]}
+    }else{sc=.68+.08*Math.sin(el*Math.PI/4);w=s.lab||'放鬆'}
+    if(state==='paused')cnt='已暫停';
+  }
+  $('orb').setAttribute('transform',`translate(200 200) scale(${sc.toFixed(4)})`);
+  if($('word').textContent!==w)$('word').textContent=w;
+  if($('count').textContent!==cnt)$('count').textContent=cnt;
+  if(shape!==lastShape){$('sides').setAttribute('opacity',shape==='sq'?1:0);$('ring').setAttribute('opacity',shape==='ring'?1:0);lastShape=shape}
+  if(shape==='sq')for(let i=0;i<4;i++){const l=$('s'+i);l.setAttribute('stroke',i===act?'var(--acc)':'var(--sup)');l.setAttribute('stroke-opacity',i===act?'.9':'.28')}
+  if(shape==='ring'){
+    const s2=steps[si],fi=s2.pat[0]/sum(s2.pat);
+    [['arcIn',0,fi],['arcOut',fi,1-fi]].forEach(([id,from,frac],i)=>{const c=$(id);c.setAttribute('stroke-dasharray',`${CIRC*frac-14} ${CIRC}`);c.setAttribute('transform',`rotate(${-90+360*from+3} 200 200)`);c.setAttribute('stroke',i===act?'var(--acc)':'var(--sup)');c.setAttribute('stroke-opacity',i===act?'.9':'.28')});
+  }
+  const d=$('dot');if(dot){d.setAttribute('cx',dot[0].toFixed(1));d.setAttribute('cy',dot[1].toFixed(1));d.setAttribute('opacity',1)}else d.setAttribute('opacity',0);
+  if(state!=='idle')$('time').textContent=`${fmt(el)} ／ 約 ${fmt(Math.max(total,el))}`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- 設定 ---------- */
+[['vVoice','oVoice'],['vMus','oMus'],['vAmb','oAmb'],['rate','oRate']].forEach(([k,o])=>{
+  $(k).value=store.get(k,$(k).value);$(o).textContent=$(k).value;
+  $(k).oninput=()=>{$(o).textContent=$(k).value;store.set(k,+$(k).value);
+    if(k==='vVoice')aud.volume=vol('vVoice');
+    if(ctx&&k==='vMus')mus.gain.setTargetAtTime(vol('vMus'),ctx.currentTime,.1);
+    if(ctx&&k==='vAmb')amb.gain.setTargetAtTime(vol('vAmb'),ctx.currentTime,.1)};
+});
+['voiceOn','tick','useRec'].forEach(k=>{$(k).checked=store.get(k,true);$(k).onchange=()=>{store.set(k,$(k).checked);if(k==='voiceOn'&&!$(k).checked)stopSpeech()}});
+$('voice').onchange=()=>{const v=voices[+$('voice').value];if(v)store.set('voice',v.name)};
+document.querySelectorAll('#ambs .chip').forEach(b=>b.onclick=()=>setAmbient(b.dataset.a));
+setAmbient(ambType);
+$('voiceTest').onclick=()=>{const on=$('voiceOn').checked;$('voiceOn').checked=true;speakLine('o_welcome');$('voiceOn').checked=on};
+$('bellTest').onclick=async()=>{
+  if(!ctx)initAudio(lesson.dark);await ctx.resume();
+  if(state==='idle'){master.gain.cancelScheduledValues(0);master.gain.value=1;clearTimeout(testTimer);
+    testTimer=setTimeout(()=>{if(state==='idle'&&ctx){const c=ctx;ctx=null;ambNodes=[];c.close().catch(()=>{})}},10000)}
+  bell();
+};
+renderPick();
+}
+</script>
+</body>
+</html>
