@@ -136,6 +136,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:0 10px;border:1px solid
     </div>
     <div class="card">
       <h2>語音引導</h2>
+      <div class="chips" id="vsets" role="group" aria-label="選擇聲音"></div>
       <label class="tog"><input type="checkbox" id="voiceOn" checked>開啟語音引導</label>
       <p class="rec" id="recInfo">錄音檔：尚未匯入</p>
       <label class="tog"><input type="checkbox" id="useRec" checked>有錄音檔的句子優先用錄音</label>
@@ -147,7 +148,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:0 10px;border:1px solid
       <label for="voice" class="small" style="display:block;margin:14px 0 6px">沒有錄音檔時用的內建聲音</label>
       <select id="voice"></select>
       <div class="row"><label for="rate">語速</label><input type="range" id="rate" min="60" max="110" value="85"><output id="oRate">85</output></div>
-      <p class="small" id="vnote">網頁已內建 Edge TTS「曉臻」錄音，任何裝置打開都能用。想換別的聲音時，再用「匯入語音檔」覆蓋即可，檔名會自動對應到講稿的每一句。</p>
+      <p class="small" id="vnote">三種聲音都內建 Edge TTS 錄音。曉臻一打開就存在這台裝置；雲希（大陸口音）和 Ava 第一次選用時才下載並存起來，之後沒網路也能用。想換成自己的錄音，可用「匯入語音檔」覆蓋，檔名會自動對應到講稿的每一句。</p>
     </div>
   </div>
   <p class="small" style="max-width:1040px;margin:22px auto 0">建議戴耳機，坐著或躺著都可以。呼吸時若頭暈或不舒服，就停下來恢復平常的呼吸。開車時請勿使用。按空白鍵可以開始／暫停。</p>
@@ -206,15 +207,25 @@ select{width:100%;min-height:44px;font-size:16px;padding:0 10px;border:1px solid
 }
 </script>
 
+<script type="application/json" id="linesEn">{"c_in":"Breathe in.","c_hold":"Hold.","c_out":"Breathe out.","c_outslow":"Slowly breathe out.","c_last":"One last time. Breathe in.","c_ok1":"If your mind wanders, that's okay.","c_ok2":"Good. Just like that.","o_welcome":"Welcome back. You've worked hard today.","o_pose":"Find a comfortable position. Sitting or lying down, either is fine.","o_eyes":"If you like, gently close your eyes.","o_shoulder":"Let your shoulders drop, relax your jaw, and leave today's business outside the door for now.","e_natural":"Now let go of the counting, and let your breath return to its natural rhythm.","e_feel":"Notice your body. Does it feel a little looser than before?","e_open":"When you're ready, slowly open your eyes. You've done well. Rest now.","b_intro":"Next, we'll practice box breathing. Breathe in, hold, breathe out, hold, four seconds each. Just follow my voice.","a_intro":"This time, there's no need to control your breath. Simply watch it.","a_1":"Notice the air coming in through your nose. It feels slightly cool.","a_2":"As you breathe out, the air feels warm.","a_3":"Feel your belly gently rise and fall with each breath.","a_4":"If a thought comes up, watch it drift by like a cloud, then return to your breath.","a_5":"With each exhale, let your body relax a little more.","a_6":"You don't need to do this perfectly. Just know that you are breathing.","a_7":"Keep resting with your breath.","d_safe":"If you are driving, please park safely before you begin.","d_intro":"Before you walk through your front door, give yourself three minutes, and leave work outside.","d_eyes":"You can keep your eyes open, resting your gaze softly on the ground ahead.","d_breath":"We'll use a longer exhale. Breathe in for four seconds, and out for six.","d_drop":"As you breathe out, let your shoulders sink.","d_hands":"Rest your hands on your thighs, and feel the warmth of your palms.","d_name":"Silently tell yourself: today's work is done.","d_end":"There. Take this ease with you, and go on home.","s_intro":"Now, from head to toe, we'll slowly bring attention to each part of the body. Nothing to change. Just notice.","s_head":"Start at the top of your head. Is there any tightness there?","s_face":"Move to your forehead and the space between your brows. Let them soften.","s_eyes":"Relax around your eyes. Let your eyelids feel heavy.","s_jaw":"Relax your jaw. Let your teeth part slightly, and your tongue rest.","s_neck":"Your neck and shoulders are often the most tired by the end of the day. As you breathe out, let them sink down.","s_arms":"Bring your attention down through your arms, your elbows, your wrists.","s_hands":"Feel your hands. Let each finger relax, one by one.","s_chest":"Come to your chest. Feel it rise and fall with your breath.","s_belly":"Let your belly soften. No need to hold it in.","s_back":"Let your back rest against the chair or the bed. Give your weight away.","s_hips":"Relax your lower back and hips. Feel your body being held, steady and supported.","s_legs":"Bring your attention to your thighs, your knees, your calves.","s_feet":"And finally your feet. The soles, the toes. Let them relax too.","s_whole":"Now feel your whole body, from head to toe, completely at ease.","s_stay":"Stay here for a while, and enjoy the quiet.","z_intro":"It's time for sleep. Lie down, and let the bed hold your whole body.","z_breath":"We'll breathe a little slower. In for four seconds, out for six. It doesn't need to be exact. Just comfortable.","z_heavy":"With each exhale, your body grows a little heavier.","z_day":"Today's things can wait until tomorrow. There's nothing you need to do now.","z_quiet":"I'll be quiet now. Just breathe along with the music.","z_end":"That's it. Drift off slowly. Good night."}</script>
+<script type="application/json" id="durData">{"zh-f":{"c_in":1.87,"c_hold":1.87,"c_out":1.87,"c_outslow":2.26,"c_last":3.17,"c_ok1":2.78,"c_ok2":3.02,"o_welcome":4.54,"o_pose":5.06,"o_eyes":3.96,"o_shoulder":7.34,"e_natural":5.95,"e_feel":5.21,"e_open":7.66,"b_intro":12.34,"a_intro":5.33,"a_1":5.04,"a_2":4.25,"a_3":4.54,"a_4":6.91,"a_5":4.87,"a_6":5.26,"a_7":3.29,"d_safe":5.11,"d_intro":6.46,"d_eyes":5.45,"d_breath":5.88,"d_drop":4.18,"d_hands":4.54,"d_name":5.81,"d_end":5.4,"s_intro":10.97,"s_head":4.87,"s_face":4.49,"s_eyes":4.61,"s_jaw":5.9,"s_neck":8.95,"s_arms":5.57,"s_hands":4.25,"s_chest":4.7,"s_belly":3.48,"s_back":4.75,"s_hips":5.23,"s_legs":4.58,"s_feet":5.59,"s_whole":6.14,"s_stay":4.73,"z_intro":6.19,"z_breath":9.07,"z_heavy":4.34,"z_day":6.46,"z_quiet":5.16,"z_end":4.82},"zh-m":{"c_in":1.97,"c_hold":1.87,"c_out":1.99,"c_outslow":2.28,"c_last":3.0,"c_ok1":2.59,"c_ok2":2.88,"o_welcome":3.86,"o_pose":4.66,"o_eyes":3.72,"o_shoulder":6.0,"e_natural":5.98,"e_feel":4.51,"e_open":6.34,"b_intro":10.92,"a_intro":4.66,"a_1":4.46,"a_2":3.86,"a_3":4.27,"a_4":6.17,"a_5":4.54,"a_6":5.14,"a_7":2.78,"d_safe":4.39,"d_intro":5.52,"d_eyes":5.09,"d_breath":5.69,"d_drop":3.84,"d_hands":4.44,"d_name":5.28,"d_end":4.87,"s_intro":10.2,"s_head":4.78,"s_face":4.18,"s_eyes":4.49,"s_jaw":5.71,"s_neck":7.97,"s_arms":5.69,"s_hands":4.2,"s_chest":4.54,"s_belly":3.19,"s_back":4.46,"s_hips":4.94,"s_legs":4.97,"s_feet":5.86,"s_whole":6.02,"s_stay":4.46,"z_intro":5.52,"z_breath":8.26,"z_heavy":4.27,"z_day":5.4,"z_quiet":4.9,"z_end":4.87},"en-f":{"c_in":1.87,"c_hold":1.87,"c_out":1.87,"c_outslow":2.06,"c_last":2.81,"c_ok1":2.86,"c_ok2":2.33,"o_welcome":3.36,"o_pose":5.45,"o_eyes":2.95,"o_shoulder":6.7,"e_natural":5.26,"e_feel":4.27,"e_open":6.22,"b_intro":10.25,"a_intro":5.28,"a_1":5.11,"a_2":3.5,"a_3":4.3,"a_4":6.05,"a_5":4.75,"a_6":4.63,"a_7":2.18,"d_safe":4.51,"d_intro":5.95,"d_eyes":4.94,"d_breath":6.1,"d_drop":3.36,"d_hands":4.97,"d_name":4.2,"d_end":3.7,"s_intro":9.05,"s_head":3.94,"s_face":5.14,"s_eyes":4.39,"s_jaw":5.14,"s_neck":7.75,"s_arms":4.37,"s_hands":4.8,"s_chest":4.61,"s_belly":3.74,"s_back":4.85,"s_hips":6.55,"s_legs":4.2,"s_feet":5.78,"s_whole":4.68,"s_stay":3.58,"z_intro":5.4,"z_breath":9.22,"z_heavy":4.61,"z_day":5.09,"z_quiet":4.32,"z_end":4.2}}</script>
+
 <script>
 {
 const $=id=>document.getElementById(id);
 const LINES=JSON.parse($('linesData').textContent);
 const store={get(k,d){try{const v=localStorage.getItem('medi_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('medi_'+k,JSON.stringify(v))}catch(e){}}};
+/* 三組內建聲音；DUR 是每句錄音的秒數，用來排課程時間 */
+const LINES_EN=JSON.parse($('linesEn').textContent),DUR=JSON.parse($('durData').textContent);
+const VSETS={'zh-f':{name:'曉臻・女聲',dir:'voice/',lang:'zh-TW'},'zh-m':{name:'雲希・男聲',dir:'voice/zh-m/',lang:'zh-TW'},'en-f':{name:'Ava・英語女聲',dir:'voice/en-f/',lang:'en-US'}};
+let vset=VSETS[store.get('vset','zh-f')]?store.get('vset','zh-f'):'zh-f';
+const VS=()=>VSETS[vset],isEn=()=>VS().lang.startsWith('en'),TXT=id=>isEn()?LINES_EN[id]:LINES[id];
 const SQ=[[70,330],[70,70],[330,70],[330,330],[70,330]],CIRC=2*Math.PI*150;
 
 /* ---------- 課程 ---------- */
-const est=id=>LINES[id].length/3.1+.5;
+const est=id=>{
+  const d=$('voiceOn').checked&&$('useRec').checked&&!REC.has(id)&&DUR[vset]&&DUR[vset][id];if(d)return d+.3;
+  const t=TXT(id);return isEn()?t.split(/\s+/).length/2.3+.5:t.length/3.1+.5};
 const B=f=>({k:'bell',f}),S=(id,g=1.2,lab)=>({k:'say',id,g,lab}),R=(s,lab)=>({k:'rest',s,lab}),F=s=>({k:'fade',s});
 const BR=(pat,n,cue)=>({k:'breath',pat,n,cue});
 const tag=(arr,lab)=>arr.map(s=>s.lab?s:{...s,lab});
@@ -279,7 +290,7 @@ function renderPick(){
   if(!lesson.lens.includes(len))len=lesson.lens[Math.min(1,lesson.lens.length-1)];
   $('lens').innerHTML=lesson.lens.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===len}">${m} 分鐘</button>`).join('');
   $('title').textContent=`${lesson.name}・${len} 分鐘`;$('desc').textContent=lesson.desc;
-  const busy=state!=='idle';document.querySelectorAll('#lessons .chip,#lens .chip').forEach(b=>b.disabled=busy);
+  const busy=state!=='idle';document.querySelectorAll('#lessons .chip,#lens .chip,#vsets .chip').forEach(b=>b.disabled=busy);
   if(state==='idle')$('time').textContent=`約 ${len} 分鐘`;
 }
 $('lessons').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||state!=='idle')return;lesson=LESSONS.find(l=>l.id===b.dataset.l);store.set('lesson',lesson.id);len=store.get('len_'+lesson.id,0);renderPick()};
@@ -355,10 +366,10 @@ const synth=window.speechSynthesis,aud=new Audio();let voices=[],REC=new Map(),s
 function loadVoices(){
   if(!synth){$('voice').innerHTML='<option>此瀏覽器沒有內建語音</option>';return}
   const all=synth.getVoices();if(!all.length)return;
-  const rank=v=>/zh[-_]TW/i.test(v.lang)?0:/^zh/i.test(v.lang)?1:9;
+  const en=isEn(),rank=v=>en?(/en[-_]US/i.test(v.lang)?0:/^en/i.test(v.lang)?1:9):(/zh[-_]TW/i.test(v.lang)?0:/^zh/i.test(v.lang)?1:9);
   voices=all.filter(v=>rank(v)<9).sort((a,b)=>rank(a)-rank(b)||(/Natural|Online/i.test(b.name)-/Natural|Online/i.test(a.name)));
-  if(!voices.length)voices=all;
-  const saved=store.get('voice','');
+  if(!voices.length){voices=[];$('voice').innerHTML=`<option value="-1">這台裝置沒有${en?'英語':'中文'}內建聲音，交給瀏覽器決定</option>`;return}
+  const saved=store.get('voice_'+VS().lang,'');
   $('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${v.name.replace(/[<>&"]/g,'')}（${v.lang.replace(/[<>&"]/g,'')}）</option>`).join('');
   const i=voices.findIndex(v=>v.name===saved);if(i>=0)$('voice').value=i;
 }
@@ -367,19 +378,31 @@ function stopSpeech(){spTok++;aud.onended=aud.onerror=null;try{aud.pause()}catch
 function speakLine(id,onend){
   stopSpeech();const tok=spTok,done=()=>{if(tok===spTok&&onend)onend()};
   if(!$('voiceOn').checked)return false;
-  const url=$('useRec').checked&&REC.get(id);
+  const url=$('useRec').checked&&(REC.get(id)||VS().dir+id+'.mp3');
   if(url){aud.src=url;aud.volume=vol('vVoice');aud.onended=aud.onerror=done;aud.play().catch(done);return true}
   if(!synth)return false;
-  const u=new SpeechSynthesisUtterance(LINES[id]);u.lang='zh-TW';const v=voices[+$('voice').value];if(v)u.voice=v;
+  const u=new SpeechSynthesisUtterance(TXT(id));u.lang=VS().lang;const v=voices[+$('voice').value];if(v)u.voice=v;
   u.rate=+$('rate').value/100;u.volume=vol('vVoice');u.onend=u.onerror=done;synth.speak(u);return true;
 }
+/* REC 只放使用者自己匯入的錄音；內建錄音依所選聲音從 VS().dir 讀取 */
 function recInfo(){const n=Object.keys(LINES).filter(k=>REC.has(k)).length,t=Object.keys(LINES).length;
-  $('recInfo').textContent=n?`錄音檔：${n}／${t} 句${n<t?'（缺的句子用內建語音）':'，全部齊了'}`:'錄音檔：尚未匯入（目前用內建語音）'}
+  $('recInfo').textContent=`${VS().name}：內建錄音 ${t} 句${n?`，其中 ${n} 句改用你匯入的錄音`:''}`}
+function renderVsets(){$('vsets').innerHTML=Object.entries(VSETS).map(([id,v])=>`<button class="chip" data-v="${id}" aria-pressed="${id===vset}">${v.name}</button>`).join('')}
+async function cacheSet(id){
+  if(id==='zh-f'||!('caches' in window)||!/^https?:$/.test(location.protocol))return;
+  const v=VSETS[id],ids=Object.keys(LINES);
+  try{const c=await caches.open('medi-voice-'+id+'-v1');if((await c.keys()).length>=ids.length)return;
+    $('msg').textContent=`正在把「${v.name}」存到這台裝置…`;
+    await c.addAll(ids.map(k=>v.dir+k+'.mp3'));
+    if(state==='idle')$('msg').textContent=`「${v.name}」已存好，沒有網路也能用。`;
+  }catch(e){if(state==='idle')$('msg').textContent=`目前無法存下「${v.name}」，連上網路後再選一次即可。`}
+}
+$('vsets').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||state!=='idle')return;
+  vset=b.dataset.v;store.set('vset',vset);renderVsets();loadVoices();recInfo();cacheSet(vset)};
+renderVsets();
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('medi',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idbTx=(mode,fn)=>idb().then(db=>new Promise(res=>{const tx=db.transaction('v',mode);const out=fn(tx.objectStore('v'));tx.oncomplete=()=>res(out);tx.onerror=()=>res(out)}));
 async function loadRec(){
-  /* 內建的「曉臻」錄音：53 句都放在 voice/ 資料夾，清單直接寫在這裡，直接點開檔案也能用 */
-  Object.keys(LINES).forEach(id=>REC.set(id,'voice/'+id+'.mp3'));
   try{await idbTx('readonly',s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(LINES[c.key])REC.set(c.key,URL.createObjectURL(c.value));c.continue()}}})}catch(e){}
   recInfo();
 }
@@ -493,7 +516,7 @@ requestAnimationFrame(frame);
     if(ctx&&k==='vAmb')amb.gain.setTargetAtTime(vol('vAmb'),ctx.currentTime,.1)};
 });
 ['voiceOn','tick','useRec'].forEach(k=>{$(k).checked=store.get(k,true);$(k).onchange=()=>{store.set(k,$(k).checked);if(k==='voiceOn'&&!$(k).checked)stopSpeech()}});
-$('voice').onchange=()=>{const v=voices[+$('voice').value];if(v)store.set('voice',v.name)};
+$('voice').onchange=()=>{const v=voices[+$('voice').value];if(v)store.set('voice_'+VS().lang,v.name)};
 document.querySelectorAll('#ambs .chip').forEach(b=>b.onclick=()=>setAmbient(b.dataset.a));
 setAmbient(ambType);
 $('voiceTest').onclick=()=>{const on=$('voiceOn').checked;$('voiceOn').checked=true;speakLine('o_welcome');$('voiceOn').checked=on};
@@ -509,6 +532,7 @@ renderPick();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
     if(!store.get('offlineNoted',false)){store.set('offlineNoted',true);if(state==='idle')$('msg').textContent='已存到這台裝置，之後沒有網路也能使用。'}
+    cacheSet(vset);
   }).catch(()=>{});
 }
 }
