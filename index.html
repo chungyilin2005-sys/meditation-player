@@ -361,7 +361,7 @@ const BELLS={
  far:{name:'遠山鐘聲',base:146.8,det:.45,att:.05,dry:.22,wet:1,lp:900,pre:.14,
    p:[[1,1,22],[2.71,.45,15],[5.13,.2,9],[8.33,.08,5]]}
 };
-let bellType=BELLS[store.get('bellType','tibet')]?store.get('bellType','tibet'):'tibet';
+let bellType=BELLS[store.get('bellType','temple')]?store.get('bellType','temple'):'temple';
 let bellBus=null,bellVerb=null,bellPre=null;
 function impulse(secs){
   /* 自己合成的殿堂殘響：越後面越暗、越小 */
