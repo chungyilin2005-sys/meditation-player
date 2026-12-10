@@ -1,6 +1,6 @@
 /* 冥想引導播放器：離線快取
    改了任何檔案就把 VERSION 加 1，使用者下次連網時會自動更新。 */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CORE = 'medi-core-' + VERSION;
 const FONTS = 'medi-fonts';
 const VOICE = ['a_1','a_2','a_3','a_4','a_5','a_6','a_7','a_intro','b_intro','c_hold','c_in','c_last','c_ok1','c_ok2','c_out','c_outslow','d_breath','d_drop','d_end','d_eyes','d_hands','d_intro','d_name','d_safe','e_feel','e_natural','e_open','o_eyes','o_pose','o_shoulder','o_welcome','s_arms','s_back','s_belly','s_chest','s_eyes','s_face','s_feet','s_hands','s_head','s_hips','s_intro','s_jaw','s_legs','s_neck','s_stay','s_whole','z_breath','z_day','z_end','z_heavy','z_intro','z_quiet'];

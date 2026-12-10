@@ -445,6 +445,8 @@ function recInfo(){const n=Object.keys(LINES).filter(k=>REC.has(k)).length,t=Obj
 function renderVsets(){$('vsets').innerHTML=Object.entries(VSETS).map(([id,v])=>`<button class="chip" data-v="${id}" aria-pressed="${id===vset}">${v.name}</button>`).join('')}
 async function cacheSet(id){
   if(id==='zh-f'||!('caches' in window)||!/^https?:$/.test(location.protocol))return;
+  /* 沒有離線功能的環境（例如嵌在其他網站裡）就不存，也不提示 */
+  const reg=await(navigator.serviceWorker?navigator.serviceWorker.getRegistration().catch(()=>null):null);if(!reg)return;
   const v=VSETS[id],ids=Object.keys(LINES);
   try{const c=await caches.open('medi-voice-'+id+'-v1');if((await c.keys()).length>=ids.length)return;
     $('msg').textContent=`正在把「${v.name}」存到這台裝置…`;
