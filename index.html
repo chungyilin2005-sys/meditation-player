@@ -10,6 +10,10 @@
 <meta property="og:description" content="五堂下班減壓冥想課，3／5／10 分鐘，光圈隨呼吸縮放，語音引導與環境音。">
 <meta name="theme-color" content="#e6dcef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#221b2c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="冥想">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23e48aa8'/%3E%3Cstop offset='1' stop-color='%236a64a0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23fbf8fc' opacity='.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap">
@@ -374,7 +378,8 @@ function recInfo(){const n=Object.keys(LINES).filter(k=>REC.has(k)).length,t=Obj
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('medi',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idbTx=(mode,fn)=>idb().then(db=>new Promise(res=>{const tx=db.transaction('v',mode);const out=fn(tx.objectStore('v'));tx.oncomplete=()=>res(out);tx.onerror=()=>res(out)}));
 async function loadRec(){
-  try{const r=await fetch('voice/manifest.json');if(r.ok){(await r.json()).forEach(id=>{if(LINES[id])REC.set(id,'voice/'+id+'.mp3')})}}catch(e){}
+  /* 內建的「曉臻」錄音：53 句都放在 voice/ 資料夾，清單直接寫在這裡，直接點開檔案也能用 */
+  Object.keys(LINES).forEach(id=>REC.set(id,'voice/'+id+'.mp3'));
   try{await idbTx('readonly',s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(LINES[c.key])REC.set(c.key,URL.createObjectURL(c.value));c.continue()}}})}catch(e){}
   recInfo();
 }
@@ -499,6 +504,13 @@ $('bellTest').onclick=async()=>{
   bell();
 };
 renderPick();
+
+/* ---------- 離線使用 ---------- */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+    if(!store.get('offlineNoted',false)){store.set('offlineNoted',true);if(state==='idle')$('msg').textContent='已存到這台裝置，之後沒有網路也能使用。'}
+  }).catch(()=>{});
+}
 }
 </script>
 </body>

@@ -1,0 +1,16 @@
+{
+  "name": "冥想引導播放器",
+  "short_name": "冥想",
+  "description": "下班減壓用的冥想引導播放器：五堂課、呼吸光圈、語音引導與環境音，可離線使用。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#15111b",
+  "theme_color": "#221b2c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
