@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>冥想引導播放器</title>
+<!-- NoUploadWeb：搜尋與分享用的說明 -->
+<link rel="canonical" href="https://nouploadweb.com/meditation-player/">
+<meta property="og:site_name" content="NoUploadWeb">
+<meta property="og:url" content="https://nouploadweb.com/meditation-player/">
 <meta name="claude:search" content="一個下班減壓用的冥想引導播放器，有呼吸覺察、方塊呼吸、進門前三分鐘、身體掃描、睡前放鬆五堂課，可選 3、5、10 分鐘。語音引導有曉臻女聲、雲希男聲、Ava 英語女聲三種錄音，頌缽有古寺大缽、喜馬拉雅銅缽、水晶缽、寺院銅磬、遠山鐘聲五種音色，背景是即時合成的和聲音墊與雨聲、海浪、溪流、夜晚蟲鳴。畫面中央的光圈隨呼吸縮放，光點沿方框或圓環標示呼吸階段。類似 Calm、Headspace 的冥想 App。">
 <meta name="description" content="下班減壓用的冥想引導播放器：呼吸覺察、方塊呼吸、進門前三分鐘、身體掃描、睡前放鬆五堂課，可選 3、5、10 分鐘，搭配和聲音墊、頌缽與雨聲、海浪等環境音。">
 <meta property="og:type" content="website">
@@ -158,6 +162,35 @@ select{width:100%;min-height:44px;font-size:16px;padding:0 10px;border:1px solid
   </div>
   <p class="small" style="max-width:1040px;margin:22px auto 0">建議戴耳機，坐著或躺著都可以。呼吸時若頭暈或不舒服，就停下來恢復平常的呼吸。開車時請勿使用。按空白鍵可以開始／暫停。</p>
 </section>
+
+<!-- 說明、常見問題、加到主畫面（寫在 HTML 裡，Google 也讀得到；不主動跳安裝提示，按鈕只在這裡） -->
+<style>
+.site-about{max-width:720px;margin:40px auto 0;padding:0 18px;font-size:15px;color:var(--mute)}
+.site-about h2{font-size:17px;margin:22px 0 6px;color:var(--ink)}
+.site-about p{margin:0 0 8px}
+</style>
+<section class="site-about" aria-label="說明">
+  <h2>關於冥想引導播放器</h2>
+  <p>給下班後減壓用的冥想引導：呼吸覺察、方塊呼吸、進門前三分鐘、身體掃描、睡前放鬆五堂課，每堂可選 3、5、10 分鐘，光圈跟著呼吸縮放，另有語音引導和雨聲、海浪等環境音。</p>
+  <h2>常見問題</h2>
+  <p><b>要收費嗎？</b>免費使用，也不用註冊帳號。</p>
+  <p><b>沒有網路也能用嗎？</b>打開過一次之後，網頁和內建的曉臻語音會存在手機裡，沒網路也能用。雲希和 Ava 兩種聲音第一次選用時才下載，下載過之後也能離線使用。</p>
+  <p><b>我匯入的語音檔會上傳嗎？</b>不會。匯入的錄音檔和設定只存在這台裝置的瀏覽器裡。</p>
+  <h2>加到手機主畫面</h2>
+  <p>加到主畫面後，點圖示就能像 App 一樣全螢幕開啟。</p>
+  <p><b>iPhone／iPad：</b>用 Safari 開啟本頁，按下方的「分享」按鈕，選「加入主畫面」。</p>
+  <p><b>Android：</b>用 Chrome 開啟本頁，點右上角選單「⋮」，選「安裝應用程式」或「加到主畫面」。</p>
+  <p><button class="ghost" type="button" id="installBtn" hidden>安裝到主畫面</button></p>
+</section>
+<script>
+// 安裝按鈕：瀏覽器可以安裝時（beforeinstallprompt）才顯示，不讓瀏覽器自己跳提示
+(function(){
+  var deferred=null, b=document.getElementById('installBtn');
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(b)b.hidden=false;});
+  addEventListener('appinstalled',function(){if(b)b.hidden=true;});
+  if(b)b.addEventListener('click',function(){if(!deferred)return;var p=deferred;deferred=null;p.prompt();p.userChoice.then(function(){b.hidden=true;});});
+})();
+</script>
 
 <script type="application/json" id="linesData">
 {
